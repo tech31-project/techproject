@@ -1,0 +1,68 @@
+Latest verification
+Python: Python 3.14.4
+Command: python -m unittest discover -v
+Result: 28 tests, 28 passed, 0 failed
+
+Historical baseline: Python 3.12.3, 25 tests, 25 passed, 0 failed (from the earlier recorded run).
+
+test_11_basic_cfg_accepts_valid_dna (tests.test_patterns.TestCFG.test_11_basic_cfg_accepts_valid_dna)
+Input: ATGC, A, GGGTTTCCCAAA, and the empty string ... ok
+test_11b_basic_cfg_rejects_non_dna (tests.test_patterns.TestCFG.test_11b_basic_cfg_rejects_non_dna)
+Input: ATGX, hello   Expected: REJECTED ... ok
+test_12_complementary_cfg_accepts_valid_strings (tests.test_patterns.TestCFG.test_12_complementary_cfg_accepts_valid_strings)
+Input: AT, TA, GC, CG, AATT, ATAT, GCGC, GATC, CTAG ... ok
+test_12b_derivation_matches_the_rules (tests.test_patterns.TestCFG.test_12b_derivation_matches_the_rules)
+Input: AATT   Expected: S => A S T => A A S T T => A A T T ... ok
+test_13_complementary_cfg_rejects_invalid_strings (tests.test_patterns.TestCFG.test_13_complementary_cfg_rejects_invalid_strings)
+Input: ATTA, GCTA, AA, ATG, A, ATC, AATA ... ok
+test_13b_complementary_cfg_matches_the_definition (tests.test_patterns.TestCFG.test_13b_complementary_cfg_matches_the_definition)
+Input: all DNA strings up to length 8 ... ok
+test_dfa_is_deterministic_and_complete (tests.test_patterns.TestDFAStructure.test_dfa_is_deterministic_and_complete)
+Input: pattern TTGC   Expected: exactly one transition per (state, symbol) ... ok
+test_dfa_transition_table_for_atg (tests.test_patterns.TestDFAStructure.test_dfa_transition_table_for_atg)
+Input: pattern ATG   Expected: 4 states, accepting {3}, known delta ... ok
+test_nfa_q0_has_self_loops (tests.test_patterns.TestNFAStructure.test_nfa_q0_has_self_loops)
+Input: any patterns   Expected: q0 loops on every symbol ... ok
+test_nfa_tracks_several_active_states (tests.test_patterns.TestNFAStructure.test_nfa_tracks_several_active_states)
+Input: AATA with patterns AAT, ATA   Expected: more than one state ... ok
+test_pda_agrees_with_grammar (tests.test_patterns.TestPDA.test_pda_agrees_with_grammar)
+Input: every DNA string up to length 6 ... ok
+test_pda_basic_grammar (tests.test_patterns.TestPDA.test_pda_basic_grammar)
+Input: ATGC, ATGX   Expected: accepted / rejected by the PDA built from Grammar A ... ok
+test_pda_epsilon_expansion_is_inconclusive_at_limit (tests.test_patterns.TestPDA.test_pda_epsilon_expansion_is_inconclusive_at_limit)
+Unbounded epsilon expansion stops with a distinct limit exception. ... ok
+test_pda_rejects_invalid_configuration_limits (tests.test_patterns.TestPDA.test_pda_rejects_invalid_configuration_limits)
+A zero limit is invalid rather than an immediate rejection. ... ok
+test_pda_trace_ends_with_empty_stack_bottom (tests.test_patterns.TestPDA.test_pda_trace_ends_with_empty_stack_bottom)
+Input: AATT   Expected: accepting computation ends in q_accept with an empty stack ... ok
+test_01_pattern_appears_once (tests.test_patterns.TestPatternRecognition.test_01_pattern_appears_once)
+Input: ATGCCC, ATG   Expected: [1] (DFA and NFA) ... ok
+test_02_pattern_appears_multiple_times (tests.test_patterns.TestPatternRecognition.test_02_pattern_appears_multiple_times)
+Input: ATGCGTATG, ATG   Expected: [1, 7] (DFA and NFA) ... ok
+test_03_overlapping_occurrences (tests.test_patterns.TestPatternRecognition.test_03_overlapping_occurrences)
+Input: AAAA, AA -> [1,2,3];  ATATAT, ATA -> [1,3] (DFA and NFA) ... ok
+test_04_pattern_does_not_exist (tests.test_patterns.TestPatternRecognition.test_04_pattern_does_not_exist)
+Input: AAAA, ATG   Expected: [] (DFA and NFA) ... ok
+test_05_pattern_matches_entire_sequence (tests.test_patterns.TestPatternRecognition.test_05_pattern_matches_entire_sequence)
+Input: ATGC, ATGC   Expected: [1] (DFA and NFA) ... ok
+test_06_pattern_longer_than_sequence (tests.test_patterns.TestPatternRecognition.test_06_pattern_longer_than_sequence)
+Input: AT, ATGC   Expected: [] and the validator reports it as too long ... ok
+test_07_invalid_dna_characters (tests.test_patterns.TestPatternRecognition.test_07_invalid_dna_characters)
+Input: ATGX, AT1G, 'AT-G' (sequences) and 'AXG' (pattern) ... ok
+test_08_lowercase_input (tests.test_patterns.TestPatternRecognition.test_08_lowercase_input)
+Input: atgcgtatg, pattern atg   Expected: cleaned to uppercase, positions [1, 7] ... ok
+test_09_multiple_search_patterns (tests.test_patterns.TestPatternRecognition.test_09_multiple_search_patterns)
+Input: 'ATGCGTTAA TAG' (space removed), patterns ATG, TAA, TAG ... ok
+test_10_empty_input (tests.test_patterns.TestPatternRecognition.test_10_empty_input)
+Input: '', '   ' (sequence); '' (pattern); '', ',' (pattern list) ... ok
+test_10b_whitespace_and_duplicate_pattern_normalization (tests.test_patterns.TestPatternRecognition.test_10b_whitespace_and_duplicate_pattern_normalization)
+Tabs/newlines are accepted as separators; duplicates keep first order. ... ok
+test_14_dfa_and_nfa_identical (tests.test_patterns.TestPatternRecognition.test_14_dfa_and_nfa_identical)
+Input: fixed examples plus 300 seeded random sequences/patterns ... ok
+test_14b_multi_pattern_nfa_equals_separate_dfas (tests.test_patterns.TestPatternRecognition.test_14b_multi_pattern_nfa_equals_separate_dfas)
+Input: 200 random sequences with patterns ATG, TAA, TAG, CGT, TTGC ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 2.898s
+
+OK

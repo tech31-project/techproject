@@ -1,0 +1,13 @@
+flowchart TD
+    A["User Input<br/>DNA sequence, patterns, menu choice"] --> B["Input Validation<br/>validators.py"]
+    B --> C["Model Selection<br/>main.py menu"]
+    C --> D["DFA<br/>models/dfa.py"]
+    C --> E["NFA<br/>models/nfa.py"]
+    C --> F["CFG + PDA<br/>models/cfg.py, models/pda.py"]
+    D --> G["Recognition Processing"]
+    E --> G
+    F --> G
+    G --> H["Results Display"]
+    G -.->|option 4| I["DFA vs NFA comparison"]
+    I -.-> H
+    B -.->|invalid input| J["Error message, back to menu"]

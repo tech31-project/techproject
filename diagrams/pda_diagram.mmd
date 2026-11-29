@@ -1,0 +1,12 @@
+%% PDA for the complementary grammar (generated from models/pda.py)
+flowchart LR
+    start(["start"]) --> q_start
+    q_start((q_start))
+    q_push((q_push))
+    q_pop((q_pop))
+    q_accept(((q_accept)))
+    q_start -->|"ε, ε → $"| q_push
+    q_push -->|"A, ε → A<br/>T, ε → T<br/>G, ε → G<br/>C, ε → C"| q_push
+    q_push -->|"ε, ε → ε"| q_pop
+    q_pop -->|"A, T → ε<br/>T, A → ε<br/>G, C → ε<br/>C, G → ε"| q_pop
+    q_pop -->|"ε, $ → ε"| q_accept

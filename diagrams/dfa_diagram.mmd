@@ -1,0 +1,17 @@
+%% DFA for pattern ATG (generated from models/dfa.py)
+flowchart LR
+    start(["start"]) --> q0
+    q0((q0))
+    q1((q1))
+    q2((q2))
+    q3(((q3)))
+    q0 -->|A| q1
+    q1 -->|A| q1
+    q2 -->|A| q1
+    q3 -->|A| q1
+    q0 -->|T, G, C| q0
+    q1 -->|T| q2
+    q2 -->|T, C| q0
+    q3 -->|T, G, C| q0
+    q1 -->|G, C| q0
+    q2 -->|G| q3

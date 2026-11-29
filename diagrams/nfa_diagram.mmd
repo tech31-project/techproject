@@ -1,0 +1,26 @@
+%% NFA for ATG, TAA, TAG (generated from models/nfa.py)
+flowchart LR
+    start(["start"]) --> q0
+    q0((q0))
+    p1_1(("p1_1"))
+    p1_2(("p1_2"))
+    p1_3((("p1_3"))) 
+    p2_1(("p2_1"))
+    p2_2(("p2_2"))
+    p2_3((("p2_3"))) 
+    p3_1(("p3_1"))
+    p3_2(("p3_2"))
+    p3_3((("p3_3"))) 
+    q0 -->|A, T, G, C| q0
+    q0 -->|A| p1_1
+    q0 -->|T| p2_1
+    q0 -->|T| p3_1
+    p1_1 -->|T| p1_2
+    p1_2 -->|G| p1_3
+    p2_1 -->|A| p2_2
+    p2_2 -->|A| p2_3
+    p3_1 -->|A| p3_2
+    p3_2 -->|G| p3_3
+    p1_3 -.- note_p1_3[accepts ATG]
+    p2_3 -.- note_p2_3[accepts TAA]
+    p3_3 -.- note_p3_3[accepts TAG]
