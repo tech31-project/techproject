@@ -33,6 +33,24 @@ class NFA:
             self._add(0, symbol, 0)  # self-loop on q0
         self._build_chains()
 
+    @staticmethod
+    def epsilon_closure(states: Set[int], epsilon_transitions=None) -> Set[int]:
+        """Return states reachable through zero or more epsilon transitions.
+
+        The combined DNA pattern matcher has no epsilon edges by design;
+        this helper supports teaching examples and generic NFA traces.
+        """
+        transitions = epsilon_transitions or {}
+        closure = set(states)
+        pending = list(states)
+        while pending:
+            state = pending.pop()
+            for target in transitions.get(state, set()):
+                if target not in closure:
+                    closure.add(target)
+                    pending.append(target)
+        return closure
+
     def _add(self, source: int, symbol: str, target: int) -> None:
         self.delta.setdefault((source, symbol), set()).add(target)
 

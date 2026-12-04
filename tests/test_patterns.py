@@ -8,13 +8,15 @@ Each test documents its input and expected output in its docstring.
 
 import itertools
 import random
+import re
 import unittest
 
 from validators import (ValidationError, clean_sequence, clean_pattern,
                         clean_patterns, longer_than_sequence)
 from models import (CFG, DFA, NFA, BASIC_DNA_GRAMMAR, COMPLEMENTARY_GRAMMAR,
                     PDAExecutionLimitExceeded,
-                    build_complementary_pda, pda_from_cfg)
+                    TuringMachine, build_complementary_pda, find_matches,
+                    pda_from_cfg)
 
 
 def dfa_positions(sequence, pattern):
@@ -182,6 +184,9 @@ class TestDFAStructure(unittest.TestCase):
 
 class TestNFAStructure(unittest.TestCase):
 
+    def test_epsilon_closure_follows_transitive_edges(self):
+        self.assertEqual(NFA.epsilon_closure({0}, {0: {1}, 1: {2}}), {0, 1, 2})
+
     def test_nfa_tracks_several_active_states(self):
         """Input: AATA with patterns AAT, ATA   Expected: more than one state
         is active at the same time (genuine non-determinism)"""
@@ -290,6 +295,25 @@ class TestPDA(unittest.TestCase):
         self.assertTrue(accepted)
         self.assertEqual(trace[-1]["state"], "q_accept")
         self.assertEqual(trace[-1]["stack"], ())
+
+
+class TestNewCoreModels(unittest.TestCase):
+
+    def test_regex_matches_positions_and_rejects_bad_expression(self):
+        found = find_matches("ATGCGTATG", "ATG")
+        self.assertEqual([item["start"] for item in found], [1, 7])
+        with self.assertRaises(re.error):
+            find_matches("ATGC", "(")
+        with self.assertRaises(ValidationError):
+            find_matches("ATGX", "ATG")
+
+    def test_turing_machine_accepts_and_rejects_by_transitions(self):
+        machine = TuringMachine("ATG")
+        accepted, history = machine.run("CATGC")
+        self.assertTrue(accepted)
+        self.assertTrue(history)
+        self.assertTrue(any(step["move"] == "R" for step in history))
+        self.assertFalse(machine.run("CCCC")[0])
 
 
 if __name__ == "__main__":
