@@ -75,3 +75,41 @@ def clean_patterns(raw: Optional[str]) -> List[str]:
 def longer_than_sequence(patterns: Sequence[str], sequence: str) -> List[str]:
     """Return the patterns that are longer than the sequence (cannot match)."""
     return [p for p in patterns if len(p) > len(sequence)]
+
+
+def clean_dna_input(raw: Optional[str], allow_u: bool = False):
+    """Clean a raw DNA/FASTA input and report what was normalized or ignored.
+
+    Returns (cleaned_sequence, notices). Raises ValidationError if empty or
+    if characters outside A, C, G, T (and U when allow_u=True) remain.
+    """
+    if raw is None or not str(raw).strip():
+        raise ValidationError("The DNA sequence is empty.")
+
+    notices: List[str] = []
+    lines = str(raw).splitlines()
+    header_count = sum(1 for line in lines if line.lstrip().startswith(">"))
+    body_lines = [line for line in lines if not line.lstrip().startswith(">")]
+    if header_count:
+        notices.append(f"Ignored {header_count} FASTA header line(s) starting with '>'.")
+
+    joined = "".join(body_lines)
+    whitespace_count = sum(1 for ch in joined if ch.isspace())
+    if whitespace_count:
+        notices.append(f"Removed {whitespace_count} whitespace/newline character(s).")
+
+    compact = "".join(joined.split())
+    if not compact:
+        raise ValidationError("The DNA sequence is empty after removing FASTA headers and whitespace.")
+
+    if any(ch.islower() for ch in compact):
+        notices.append("Converted lowercase letters to uppercase.")
+    upper = compact.upper()
+
+    if allow_u and "U" in upper:
+        u_count = upper.count("U")
+        upper = upper.replace("U", "T")
+        notices.append(f"Converted {u_count} RNA uracil base(s) 'U' to 'T'.")
+
+    _check_bases(upper, "the DNA sequence")
+    return upper, notices

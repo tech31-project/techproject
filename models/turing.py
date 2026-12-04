@@ -28,7 +28,7 @@ class TuringMachine:
                     f"q{state}", symbol, f"q{target}", symbol, "R")
             self.transitions[(f"q{state}", BLANK)] = (
                 f"q{state}", BLANK, self.reject_state, BLANK, "S")
-        for symbol in self.dfa.alphabet:
+        for symbol in self.dfa.alphabet + (BLANK,):
             self.transitions[(f"q{self.dfa.m}", symbol)] = (
                 f"q{self.dfa.m}", symbol, self.accept_state, symbol, "S")
 

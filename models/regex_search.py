@@ -14,7 +14,7 @@ def find_matches(sequence: str, expression: str) -> List[Dict[str, object]]:
     Invalid expressions raise re.error for the UI to report.
     """
     text = clean_sequence(sequence)
-    compiled: Pattern[str] = re.compile(expression)
+    compiled: Pattern[str] = re.compile(expression, re.IGNORECASE)
     results = []
     for match in compiled.finditer(text):
         value = match.group(0)

@@ -313,6 +313,8 @@ class TestNewCoreModels(unittest.TestCase):
         self.assertTrue(accepted)
         self.assertTrue(history)
         self.assertTrue(any(step["move"] == "R" for step in history))
+        self.assertTrue(machine.run("ATG")[0])
+        self.assertTrue(machine.run("CCATG")[0])
         self.assertFalse(machine.run("CCCC")[0])
 
 
