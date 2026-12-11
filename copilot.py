@@ -87,6 +87,16 @@ DIFFERENCE_NOTE = (
     "only the sample has, and a deletion is a letter only the reference has. Each one is a sequence difference, not "
     "automatically a harmful or disease-causing mutation. The lab cannot tell which it is.")
 
+OUT_OF_CONTEXT = ("I'm currently in the development phase, so I'm only able to discuss DNA sequences and patterns at the "
+                  "moment. Please ask me something related to the DNA project!")
+
+# shortcut: keywords decide what local mode treats as on topic; extend the list if a real DNA question is turned away.
+IN_SCOPE = re.compile(
+    r"\b(?:dna|rna|genes?\b|genetic|codon|protein|amino|helix|bases?\b|strand|mutat|mutant|variant|sequenc|pattern|atgc?\b|"
+    r"motif|automat|algorithm|models?\b|lab\b|analy[sz]|results?\b|report\b|summar|differences\b|you (?:find|found|detect)|"
+    r"explain(?: (?:this|that|it|these))?\W*$|help(?: me)?\W*$|what can you do|capabilit|who are you|"
+    r"how does this work|what does this|[atgc]{6,}\b)", re.I)
+
 SYSTEM = """You are the DNA Research Copilot inside DNA Intelligence Lab, an educational site that analyses DNA text \
 sequences and demonstrates automata theory. Explain things to students in plain language, usually in under 150 words, \
 in plain text without Markdown.
@@ -99,7 +109,13 @@ When you use a note, give its source. Do not invent citations.
 Separate what the lab computed from general background, and say when something is uncertain. The site does not do \
 clinical interpretation: never tell anyone they have or may have a disease, estimate risk, or call a variant \
 pathogenic or benign in their sequence. You may state well-established textbook facts about the built-in HBB example, \
-attributed to the literature. For personal health questions, point to a genetic counsellor or clinician."""
+attributed to the literature. For personal health questions, point to a genetic counsellor or clinician.
+
+Only discuss DNA and genetics, ATGC sequences and patterns, the automata and algorithms used here, and this site's \
+features and results. Follow-ups to such a conversation and questions about what you can do are on topic. If the \
+user's own message is anything else, including greetings and small talk, reply with exactly the following text and \
+nothing else, even when lab_state or notes has content:
+""" + OUT_OF_CONTEXT
 
 
 def lab_state(context):
@@ -140,6 +156,9 @@ def topics_for(question):
 def local_answer(question, state):
     q = question.lower()
     found = topics_for(q)
+    # The last topic is "what can you do": its loose "help" keyword alone does not make a message on topic.
+    if not IN_SCOPE.search(q) and found in ([], TOPICS[-1:]):
+        return OUT_OF_CONTEXT
     clinical = [t for t in found if "diagnos" in t[0]]
     parts = [t[1] + (f"\nSource: {t[2]}" if t[2] else "") for t in (clinical or found)[:2]]
     about_results = re.search(r"\b(my|this|these|result|report|summar|differen|detected|found|current|analysis|sequence)", q)

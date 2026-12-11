@@ -127,6 +127,16 @@ def test_copilot_refuses_diagnosis_locally(no_claude):
     assert "cannot answer" in text
 
 
+@pytest.mark.parametrize("context", [None, {"reference": HBB, "sample": SICKLE}])
+def test_copilot_turns_away_unrelated_messages_locally(no_claude, context):
+    for q in ("Hello", "How are you?", "How are you this morning?", "What is the current weather?", "My name is Sam",
+              "Tell me a joke", "Help me write a poem", "Is my cat happy in general?"):
+        assert asyncio.run(_ask(q, context))[1] == copilot.OUT_OF_CONTEXT, q
+    for q in ("What is GC content?", "How does a DFA find a pattern?", "Explain my last model run", "Summarise my analysis",
+              "Explain the differences you found", "What can you do?", "Help", "What is a gene?", "Find ATG", "explain this"):
+        assert asyncio.run(_ask(q, context))[1] != copilot.OUT_OF_CONTEXT, q
+
+
 def test_copilot_sends_claude_the_recomputed_state(monkeypatch):
     sent = {}
 
