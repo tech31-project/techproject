@@ -4,6 +4,13 @@ from dataclasses import dataclass
 import re
 from typing import Dict, List, Optional, Set, Tuple
 
+from .nfa import NFA
+
+
+# Bounds that keep a short expression such as ((A{99}){99}){99} from exhausting memory.
+MAX_REPEAT = 200
+MAX_STATES = 400
+
 
 class RegexSyntaxError(ValueError):
     """Raised when a regular expression cannot be parsed."""
@@ -96,6 +103,8 @@ class _Parser:
                 raise RegexSyntaxError(f"Invalid quantifier '{{{inner}}}'.")
             lo = int(lo_s)
             hi = int(hi_s) if hi_s else None
+            if max(lo, hi or 0) > MAX_REPEAT:
+                raise RegexSyntaxError(f"Repeat counts are limited to {MAX_REPEAT}.")
             if hi is not None and hi < lo:
                 raise RegexSyntaxError(f"Invalid range '{{{inner}}}' (max < min).")
             parts = [atom] * lo
@@ -107,6 +116,8 @@ class _Parser:
         if not inner.isdigit():
             raise RegexSyntaxError(f"Invalid quantifier '{{{inner}}}'.")
         count = int(inner)
+        if count > MAX_REPEAT:
+            raise RegexSyntaxError(f"Repeat counts are limited to {MAX_REPEAT}.")
         if count == 0:
             return _Lit("ε")
         if count == 1:
@@ -193,7 +204,7 @@ def regex_to_thompson_nfa(expression: str) -> ThompsonNFA:
         raise RegexSyntaxError("The regular expression is empty.")
     try:
         re.compile(expr)
-    except re.error as exc:
+    except (re.error, OverflowError) as exc:
         raise RegexSyntaxError(f"Invalid regular expression: {exc}") from exc
 
     ast = _Parser(expr).parse()
@@ -205,6 +216,8 @@ def regex_to_thompson_nfa(expression: str) -> ThompsonNFA:
         nonlocal next_id
         sid = next_id
         next_id += 1
+        if next_id > MAX_STATES:
+            raise RegexSyntaxError(f"This expression needs more than {MAX_STATES} states.")
         return sid
 
     def build(node: _Node) -> Tuple[int, int]:
@@ -258,3 +271,50 @@ def regex_to_thompson_nfa(expression: str) -> ThompsonNFA:
         symbol_edges=symbol_edges,
         epsilon_edges=epsilon_edges,
     )
+
+
+def thompson_scan(nfa: ThompsonNFA, text: str) -> Tuple[List[dict], List[dict]]:
+    """Search `text` with the epsilon-NFA itself, without Python's re engine.
+
+    Returns (matches, trace). Matches are leftmost-longest and non-overlapping.
+    The trace restarts the machine at every letter, so it shows every live path.
+    """
+    moves: Dict[int, List[Tuple[int, Set[str]]]] = {}
+    for source, target, label in nfa.symbol_edges:
+        symbols = set(label.split(","))
+        if not symbols <= set("ATGC"):
+            raise RegexSyntaxError(
+                f"{label!r} is not supported. Use A, T, G, C with | * + ? . ( ) [ ] and {{n,m}}."
+            )
+        moves.setdefault(source, []).append((target, symbols))
+    jumps: Dict[int, Set[int]] = {}
+    for source, target in nfa.epsilon_edges:
+        jumps.setdefault(source, set()).add(target)
+
+    start = NFA.epsilon_closure({nfa.start}, jumps)
+
+    def step(active: Set[int], symbol: str) -> Set[int]:
+        reached = {t for s in active for t, symbols in moves.get(s, []) if symbol in symbols}
+        return NFA.epsilon_closure(reached, jumps)
+
+    matches, i = [], 0
+    while i < len(text):
+        active, end, j = start, None, i
+        while j < len(text) and active:
+            active = step(active, text[j])
+            j += 1
+            if nfa.accept in active:
+                end = j
+        if end is None:
+            i += 1
+        else:
+            matches.append({"match": text[i:end], "start": i + 1, "end": end})
+            i = end
+
+    trace, active = [], start
+    for symbol in text:
+        before, reached = active, step(active, symbol)
+        active = reached | start
+        trace.append({"symbol": symbol, "before": before, "after": active,
+                      "accepting": nfa.accept in reached})
+    return matches, trace

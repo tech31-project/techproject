@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA Intelligence Lab</title>
+<meta name="description" content="Read a DNA molecule, compare sequences, and watch six computational models recognise patterns. An educational tool, not a clinical one.">
+<meta name="theme-color" content="#f8faf9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke-width='3' stroke-linecap='round'%3E%3Cpath stroke='%2345c79b' d='M9 3c0 9 14 17 14 26'/%3E%3Cpath stroke='%23dcb765' d='M23 3c0 9-14 17-14 26'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#analysis">Skip to the laboratory</a>
+<div id="progress" aria-hidden="true"></div>
+
+<header id="bar">
+  <a class="mark" href="#home">DNA Intelligence Lab</a>
+  <nav aria-label="Main" id="nav">
+    <a href="#understanding">DNA</a>
+    <a href="#workflow">Workflow</a>
+    <a href="#analysis">Analysis</a>
+    <a href="#comparison">Comparison</a>
+    <a href="#explorer">Explorer</a>
+    <a href="#models">Models</a>
+    <a href="#research">Research</a>
+    <a href="#limits">Limits</a>
+  </nav>
+  <button class="quiet" id="index-open" popovertarget="index">Index</button>
+  <button class="solid small" data-copilot>Copilot</button>
+</header>
+
+<nav id="index" popover aria-label="All sections">
+  <div>
+    <a href="#home">Home</a>
+    <a href="#understanding">Understanding DNA</a>
+    <a href="#workflow">Analysis workflow</a>
+    <a href="#analysis">DNA analysis</a>
+    <a href="#comparison">Sequence comparison</a>
+    <a href="#explorer">Mutation explorer</a>
+    <a href="#research">Research applications</a>
+    <a href="#limits">Limitations</a>
+    <a href="#references">References</a>
+  </div>
+  <div>
+    <a href="#models">Computational models</a>
+    <a class="sub" href="#dfa">DFA</a>
+    <a class="sub" href="#nfa">NFA</a>
+    <a class="sub" href="#regex">Regular expressions</a>
+    <a class="sub" href="#tm">Turing machine</a>
+    <a class="sub" href="#cfg">Context-free grammar</a>
+    <a class="sub" href="#pda">Pushdown automaton</a>
+    <button class="linkish" data-copilot>Research Copilot</button>
+  </div>
+</nav>
+
+<main>
+<div id="story">
+  <div id="stage"></div>
+
+  <section id="home"><div class="scene hero">
+    <h1>Every living thing is written in four letters.</h1>
+    <p class="lede">The molecule here spells the first sixty letters of a human haemoglobin gene. Drag to turn it. Scroll to learn how it is read, by cells and by machines.</p>
+    <p class="actions"><a class="solid" href="#analysis">Open the laboratory</a><a class="plain" href="#understanding">What is DNA?</a></p>
+  </div></section>
+
+  <section><div class="scene">
+    <h2>Two strands, wound around each other</h2>
+    <p>The helix is about two nanometres wide and completes a turn roughly every ten and a half base pairs. The grooves between the strands differ in width, and that is where many proteins grip it.</p>
+  </div></section>
+
+  <section><div class="scene">
+    <h2>Pull it open and each half remembers the other</h2>
+    <p>Hydrogen bonds hold the strands together, each weak enough for a cell to undo. Either strand is enough to rebuild its partner. That is how DNA is copied.</p>
+  </div></section>
+
+  <section><div class="scene">
+    <h2>Four bases, two pairings</h2>
+    <ul id="story-bases">
+      <li><b class="b-A">A</b><span>Adenine pairs with thymine</span></li>
+      <li><b class="b-T">T</b><span>Thymine pairs with adenine</span></li>
+      <li><b class="b-G">G</b><span>Guanine pairs with cytosine</span></li>
+      <li><b class="b-C">C</b><span>Cytosine pairs with guanine</span></li>
+    </ul>
+  </div></section>
+
+  <section><div class="scene top">
+    <h2>Unwind it, and it becomes a line of text</h2>
+    <p>Reading along one strand gives a sequence. The other strand is its complement, so writing down one is enough.</p>
+  </div></section>
+
+  <section><div class="scene middle">
+    <h2>To a computer, the molecule is a string</h2>
+    <p>Keep scrolling to run a real automaton. It reads one letter at a time and is looking for <b class="mono">CTG</b>.</p>
+    <div id="story-tape" class="tape" aria-hidden="true"></div>
+    <ol id="story-states" aria-hidden="true"></ol>
+    <p id="story-read" class="readout"></p>
+  </div></section>
+
+  <section><div class="scene top">
+    <h2>Change one letter</h2>
+    <p>At position 20, A becomes T. The codon <span id="story-codon" class="mono"><del>GAG</del><ins>GTG</ins></span> now encodes valine instead of glutamate. Decades of research tie this change to sickle cell disease when both copies carry it. <a href="#r-hbb">Source</a></p>
+    <p>Software finds the letter. Knowing what it means took patients, families and clinical evidence.</p>
+  </div></section>
+
+  <section><div class="scene">
+    <h2>Now use the instruments</h2>
+    <p>Everything from here on runs real algorithms on the sequences you give it.</p>
+    <p class="actions"><a class="solid" href="#analysis">Analyse a sequence</a><a class="plain" href="#comparison">Compare two</a><a class="plain" href="#models">See the machines</a></p>
+  </div></section>
+</div>
+
+<section id="understanding" class="band">
+  <div class="split">
+    <div>
+      <h2>What DNA is</h2>
+      <p class="lede">Deoxyribonucleic acid stores the instructions living things use to develop, function and reproduce.</p>
+    </div>
+    <div class="prose">
+      <p>Each strand is a chain of <strong>nucleotides</strong>: a sugar, a phosphate and one of four bases. Two strands pair base to base and twist into a <strong>double helix</strong>.</p>
+      <p>A <strong>gene</strong> is a stretch that encodes a product, often a protein. Genes sit on <strong>chromosomes</strong>, long molecules wound around proteins. The complete set is the <strong>genome</strong>.</p>
+      <p>Three billion base pairs means three billion letter positions. It does not mean three billion genes: people have roughly 20,000 that encode proteins.</p>
+    </div>
+  </div>
+
+  <h3>From one letter to a whole cell</h3>
+  <p class="hint">Each bar is drawn on a logarithmic scale, so one step right is many times longer. Choose a level.</p>
+  <div id="scale"><div id="scale-list" role="group" aria-label="Scale of DNA"></div><div id="scale-detail" aria-live="polite"></div></div>
+
+  <div id="bases">
+    <div id="base-view" class="viewport" tabindex="0" role="img" aria-label="Rotatable 3D model of the selected base pair. Use the arrow keys to turn it."><p class="nogl">3D view needs WebGL, which this browser does not offer.</p></div>
+    <div>
+      <h3>Meet the bases</h3>
+      <div class="seg" id="base-tabs" role="group" aria-label="Choose a base"></div>
+      <div id="base-detail" aria-live="polite"></div>
+      <p class="hint">Atoms: carbon in the base's colour, nitrogen violet, oxygen dark red. The small dots are hydrogen bonds.</p>
+      <div class="row"><button class="quiet" type="button" data-turn="base-view" data-key="ArrowLeft">Turn left</button><button class="quiet" type="button" data-turn="base-view" data-key="ArrowRight">Turn right</button></div>
+    </div>
+  </div>
+
+  <div class="split">
+    <h3>Why people analyse it</h3>
+    <div class="prose">
+      <p>Comparing sequences lets researchers study inherited conditions, trace how species and populations are related, find the changes inside tumours, and ask why the same drug works differently in different people.</p>
+      <p>A difference is not a disease. What a change does depends on where it falls, which gene it touches, whether there is a second copy, and much else. Most differences between people have no known effect.</p>
+    </div>
+  </div>
+</section>
+
+<section id="workflow" class="band raised">
+  <h2>From DNA sequence to scientific insight</h2>
+  <p class="lede">Nine steps, run live on the haemoglobin example. Choose one, or play them in order.</p>
+  <div class="flowbar"><ol id="flow-steps"></ol><button class="quiet" id="flow-play">Play</button></div>
+  <div id="flow-pane" class="split" aria-live="polite"></div>
+</section>
+
+<section id="analysis" class="band">
+  <h2>DNA analysis</h2>
+  <p class="lede">Paste a sequence of A, T, G and C. FASTA headers and spaces are cleaned for you.</p>
+  <form id="analyze-form" class="bench">
+    <label for="seq">Sequence</label>
+    <textarea id="seq" rows="4" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="seq-check"></textarea>
+    <p id="seq-check" class="check" aria-live="polite"></p>
+    <div class="row">
+      <button class="solid">Analyse</button>
+      <button type="button" class="quiet" data-fill="seq" data-sample="hbb">Haemoglobin gene</button>
+      <button type="button" class="quiet" data-fill="seq" data-sample="gc">GC-rich</button>
+      <button type="button" class="quiet" data-fill="seq" data-sample="at">AT-rich</button>
+      <label class="quiet file">Open file<input type="file" accept=".txt,.fa,.fasta" id="seq-file"></label>
+      <label class="tick"><input type="checkbox" id="allow-u"> Read RNA (U as T)</label>
+    </div>
+  </form>
+  <div id="analyze-out" class="out" aria-live="polite"><p class="empty">Results appear here: composition, GC content along the sequence, complements and codon positions.</p></div>
+</section>
+
+<section id="comparison" class="band">
+  <h2>Sequence comparison</h2>
+  <p class="lede">Needleman–Wunsch finds the cheapest way to line two sequences up, then every disagreement is listed.</p>
+  <form id="compare-form" class="bench">
+    <div class="two">
+      <div><label for="ref">Reference</label><textarea id="ref" rows="3" spellcheck="false" autocapitalize="characters"></textarea></div>
+      <div><label for="sam">Sample</label><textarea id="sam" rows="3" spellcheck="false" autocapitalize="characters"></textarea></div>
+    </div>
+    <div class="row">
+      <button class="solid">Compare</button>
+      <button type="button" class="quiet" data-pair="sub">Substitution</button>
+      <button type="button" class="quiet" data-pair="ins">Insertion</button>
+      <button type="button" class="quiet" data-pair="del">Deletion</button>
+      <button type="button" class="quiet" data-pair="mix">Several</button>
+    </div>
+  </form>
+  <div id="compare-out" class="out" aria-live="polite"><p class="empty">Choose an example above, or paste a reference and a sample.</p></div>
+</section>
+
+<section id="explorer" class="band raised">
+  <h2>Mutation explorer</h2>
+  <p class="lede">Pick any position of your comparison and see it on the molecule.</p>
+  <div id="explore-empty" class="empty">Run a <a href="#comparison">comparison</a> first. Its alignment opens here.</div>
+  <div id="explore" hidden>
+    <div id="explore-strip" class="strip" role="group" aria-label="Aligned positions"></div>
+    <div class="split wide">
+      <div>
+        <div id="explore-view" class="viewport" tabindex="0" role="img" aria-label="Rotatable 3D model around the selected position. Use the arrow keys to turn it."><p class="nogl">3D view needs WebGL, which this browser does not offer.</p></div>
+        <div class="row"><button class="quiet" type="button" data-turn="explore-view" data-key="ArrowLeft">Turn left</button><button class="quiet" type="button" data-turn="explore-view" data-key="ArrowRight">Turn right</button><button class="quiet" id="zoom-in">Zoom in</button><button class="quiet" id="zoom-out">Zoom out</button><button class="quiet" id="prev-edit">Previous difference</button><button class="quiet" id="next-edit">Next difference</button></div>
+      </div>
+      <div id="explore-detail" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section id="models" class="band">
+  <h2>Computational models</h2>
+  <p class="lede">Six classical machines, each executing step by step on a sequence you choose. They recognise patterns in text. They do not diagnose disease or predict molecular structure.</p>
+  <div class="seg" id="model-tabs" role="tablist" aria-label="Model"></div>
+  <div id="model-pane" role="tabpanel"></div>
+</section>
+
+<section id="research" class="band raised">
+  <div class="split">
+    <h2>What this makes possible, and what it doesn’t</h2>
+    <p class="lede">Finding a difference is the second of five jobs. The later ones need evidence this platform does not hold.</p>
+  </div>
+  <figure id="evidence">
+    <div id="evidence-art"></div>
+    <ol>
+      <li class="done"><h3>Recognition</h3><p>Find known patterns in a sequence.</p><em>Done here</em></li>
+      <li class="done"><h3>Detection</h3><p>Align two sequences and list differences.</p><em>Done here</em></li>
+      <li class="part"><h3>Annotation</h3><p>Work out what each difference touches: gene, transcript, population frequency.</p><em>Only a simple codon label</em></li>
+      <li><h3>Interpretation</h3><p>Weigh evidence under a framework such as ACMG/AMP. <a href="#r-acmg">Source</a></p><em>Not done here</em></li>
+      <li><h3>Diagnosis</h3><p>A clinician joins it with a person's history and tests.</p><em>Not done here</em></li>
+    </ol>
+    <figcaption>Worked example: one changed letter in HBB, followed from sequence to patient.</figcaption>
+  </figure>
+  <h3>Where computation helps researchers</h3>
+  <dl class="uses">
+    <div><dt>Genetic variation</dt><dd>Comparing many genomes shows which differences are common and which are rare.</dd></div>
+    <div><dt>Inherited conditions</dt><dd>Sequences from affected families narrow the search for the gene involved.</dd></div>
+    <div><dt>Cancer genomics</dt><dd>Tumour and healthy tissue from one person are compared to find changes the tumour acquired.</dd></div>
+    <div><dt>Screening research</dt><dd>Studies test which variants are informative enough to look for in large groups.</dd></div>
+    <div><dt>Drug response</dt><dd>Variants in some genes change how a body handles a medicine.</dd></div>
+    <div><dt>Precision medicine</dt><dd>Treatment research that takes genes, environment and lifestyle into account. <a href="#r-precision">Source</a></dd></div>
+    <div><dt>Bioinformatics</dt><dd>Alignment, search and statistics make data too large to read by eye usable.</dd></div>
+    <div><dt>Genome sequencing</dt><dd>The first complete human genome, published in 2022, was assembled by software from overlapping reads. <a href="#r-t2t">Source</a></dd></div>
+  </dl>
+</section>
+
+<section id="limits" class="band">
+  <h2>Limits, stated plainly</h2>
+  <p class="lede">This is a teaching and research-support tool. It is not a medical device.</p>
+  <div class="limits">
+    <div>
+      <h3>What it does today</h3>
+      <ul>
+        <li>Analyses up to 20,000 bases and compares up to 1,000 against 1,000. Alignment time grows with the product of the two lengths.</li>
+        <li>Aligns with one simple scoring rule: every mismatch or gap costs one. Real tools use scores tuned to biology and may align the same sequences differently.</li>
+        <li>Steps through machines on up to 300 letters, or 60 for the grammar and stack machines.</li>
+        <li>Labels codon changes only when both sequences start with ATG, and assumes one reading frame with no introns.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What more development could add</h3>
+      <ul>
+        <li>Faster alignment for long sequences, and standard file formats such as VCF.</li>
+        <li>Lookups against reference genomes and gene annotation.</li>
+        <li>Richer models. Finite automata and simple grammars capture patterns and nesting, not folding, regulation or chemistry.</li>
+        <li>Source retrieval for the Copilot. A language model can be wrong, so check its claims against the references.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What needs clinical infrastructure</h3>
+      <ul>
+        <li>Diagnosis, disease risk or any prediction about a patient.</li>
+        <li>Calling a variant harmful. That takes validated databases, population frequencies, normalised variant names and trained people.</li>
+        <li>Handling identifiable genetic data. Don’t paste your own or anyone else's: sequences go to this server, and if Claude is connected your questions and results go to Anthropic.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="references" class="band raised">
+  <h2>References</h2>
+  <p class="lede">The educational text simplifies these sources.</p>
+  <ol class="refs">
+    <li id="r-nhgri">National Human Genome Research Institute. <a href="https://www.genome.gov/about-genomics/fact-sheets/Deoxyribonucleic-Acid-Fact-Sheet">Deoxyribonucleic Acid fact sheet</a>.</li>
+    <li>MedlinePlus Genetics, NIH. <a href="https://medlineplus.gov/genetics/understanding/basics/dna/">What is DNA?</a></li>
+    <li>MedlinePlus Genetics, NIH. <a href="https://medlineplus.gov/genetics/understanding/mutationsanddisorders/genemutation/">What is a gene variant and how do variants occur?</a></li>
+    <li id="r-hbb">MedlinePlus Genetics, NIH. <a href="https://medlineplus.gov/genetics/gene/hbb/">HBB gene</a>.</li>
+    <li id="r-precision">MedlinePlus Genetics, NIH. <a href="https://medlineplus.gov/genetics/understanding/precisionmedicine/definition/">What is precision medicine?</a></li>
+    <li>NCBI. <a href="https://www.ncbi.nlm.nih.gov/nuccore/NM_000518">HBB mRNA, NM_000518</a>. The example sequence is taken from here.</li>
+    <li>NCBI ClinVar. <a href="https://www.ncbi.nlm.nih.gov/clinvar/docs/clinsig/">Representation of clinical significance</a>.</li>
+    <li id="r-acmg">Richards S, et al. 2015. <a href="https://doi.org/10.1038/gim.2015.30">Standards and guidelines for the interpretation of sequence variants</a>. Genetics in Medicine.</li>
+    <li id="r-t2t">Nurk S, et al. 2022. <a href="https://doi.org/10.1126/science.abj6987">The complete sequence of a human genome</a>. Science.</li>
+    <li>Watson JD, Crick FHC. 1953. <a href="https://doi.org/10.1038/171737a0">Molecular structure of nucleic acids</a>. Nature.</li>
+    <li>Olson WK, et al. 2001. <a href="https://doi.org/10.1006/jmbi.2001.4987">A standard reference frame for the description of nucleic acid base-pair geometry</a>. Journal of Molecular Biology. Used to place the bases in the 3D model; the backbone is simplified.</li>
+    <li>Needleman SB, Wunsch CD. 1970. <a href="https://doi.org/10.1016/0022-2836(70)90057-4">A general method applicable to the search for similarities in the amino acid sequence of two proteins</a>. Journal of Molecular Biology.</li>
+    <li>Thompson K. 1968. <a href="https://doi.org/10.1145/363347.363387">Regular expression search algorithm</a>. Communications of the ACM.</li>
+    <li>Knuth DE, Morris JH, Pratt VR. 1977. <a href="https://doi.org/10.1137/0206024">Fast pattern matching in strings</a>. SIAM Journal on Computing.</li>
+    <li>Sipser M. 2013. Introduction to the Theory of Computation, 3rd edition. Cengage.</li>
+  </ol>
+</section>
+</main>
+
+<footer>
+  <p><strong>DNA Intelligence Lab</strong><br>TECH315, Westcliff University. Ugen Basnet and Bishesh Chapagain.</p>
+  <p>Educational use only. Results describe text, not people. Speak to a clinician or genetic counsellor about your health.</p>
+  <p><button class="quiet" id="report">Download report</button></p>
+</footer>
+
+<dialog id="copilot" aria-labelledby="copilot-title">
+  <header><h2 id="copilot-title">Research Copilot</h2><button class="quiet" id="copilot-close">Close</button></header>
+  <p id="copilot-mode" class="hint">Ask about DNA, the models, or the results in your lab. It sees what you have run, and it cannot diagnose anything. After each question, this line shows whether Claude or local mode answered.</p>
+  <div id="copilot-log" role="log" aria-live="polite"></div>
+  <div id="copilot-ideas"></div>
+  <form id="copilot-form"><label for="copilot-q" class="sr">Your question</label><textarea id="copilot-q" rows="2" maxlength="4000" placeholder="Ask a question"></textarea><button class="solid">Ask</button></form>
+</dialog>
+</body>
+</html>

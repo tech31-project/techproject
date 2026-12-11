@@ -130,6 +130,8 @@ def _run_tm(sequence: str, pattern: str):
 
 @st.cache_data(show_spinner=False)
 def _run_cfg(sequence: str, grammar_choice: str):
+    if len(sequence) > 200:  # same limit as main.py; derivation text grows with length squared
+        raise ValidationError("The grammar lab handles up to 200 bases.")
     grammar = COMPLEMENTARY_GRAMMAR if grammar_choice == "Complementary pairs" else BASIC_DNA_GRAMMAR
     accepted = grammar.accepts(sequence)
     steps = grammar.derivation_steps(sequence) if accepted else None
@@ -342,7 +344,7 @@ else:
                     current_state=current,
                     used_edges=used_edges,
                 )
-                st.graphviz_chart(dot, use_container_width=True)
+                st.graphviz_chart(dot)
                 if capped:
                     st.caption("Diagram capped to the first 18 states to keep labels readable.")
                 _how_to_read(
@@ -388,7 +390,7 @@ else:
                     )
 
                 dot, capped = nfa_dot(model, active_states=active_states, epsilon_transitions=eps_map)
-                st.graphviz_chart(dot, use_container_width=True)
+                st.graphviz_chart(dot)
                 if capped:
                     st.caption("Diagram capped to the first 24 states to keep labels readable.")
                 _how_to_read(
@@ -426,7 +428,7 @@ else:
                     st.dataframe(table_rows, use_container_width=True)
 
                 st.markdown("**Thompson NFA construction**")
-                st.graphviz_chart(dot, use_container_width=True)
+                st.graphviz_chart(dot)
                 if capped:
                     st.caption("Diagram capped to the first 30 states to keep labels readable.")
                 _how_to_read(
@@ -475,7 +477,7 @@ else:
                 else:
                     dot, capped = turing_dot(machine, current_state=machine.start_state)
 
-                st.graphviz_chart(dot, use_container_width=True)
+                st.graphviz_chart(dot)
                 if capped:
                     st.caption("Diagram capped to the first 12 core states plus ACCEPT/REJECT.")
                 _how_to_read(
@@ -538,7 +540,7 @@ else:
 
                     col_g, col_s = st.columns([3, 1])
                     with col_g:
-                        st.graphviz_chart(dot, use_container_width=True)
+                        st.graphviz_chart(dot)
                     with col_s:
                         st.markdown(f"**Stack at step {step_idx}**")
                         st.markdown(pda_stack_html(sel["stack"]), unsafe_allow_html=True)
@@ -555,7 +557,7 @@ else:
                     st.dataframe(trace_rows, use_container_width=True)
                 else:
                     dot = pda_dot(machine, current_state=machine.start)
-                    st.graphviz_chart(dot, use_container_width=True)
+                    st.graphviz_chart(dot)
 
                 _how_to_read(
                     "Transitions are labeled 'input, pop -> push' (ε means read, pop, or push nothing).",

@@ -3,6 +3,8 @@
 from html import escape
 from typing import Dict, List, Tuple
 
+from .nfa import NFA as _NFA
+
 NUCLEOTIDE_HEX = {
     "A": "#C8553D",
     "T": "#B9822A",
@@ -97,10 +99,13 @@ def align_sequences(reference: str, sample: str) -> Tuple[str, str]:
 def _classify_substitution(
     reference: str, sample: str, ref_pos_1based: int, sam_pos_1based: int
 ) -> Tuple[str, str]:
-    """Return (effect_label, codon_detail) for an in-frame substitution."""
-    codon_idx = (ref_pos_1based - 1) // 3
-    r_start = codon_idx * 3
-    s_start = codon_idx * 3
+    """Return (effect_label, codon_detail) for an in-frame substitution.
+
+    Uses independent codon indices for reference and sample so that in-frame
+    insertions/deletions before this position are handled correctly.
+    """
+    r_start = ((ref_pos_1based - 1) // 3) * 3
+    s_start = ((sam_pos_1based - 1) // 3) * 3
     if r_start + 3 > len(reference) or s_start + 3 > len(sample):
         return "Partial codon", "-"
     ref_codon = reference[r_start : r_start + 3]
@@ -144,7 +149,7 @@ def analyze_mutations(reference: str, sample: str) -> Dict[str, object]:
             counts["Substitution"] += 1
             effect = "-"
             codon_info = "-"
-            if in_frame and not has_frameshift and ref_pos == sam_pos:
+            if in_frame and not has_frameshift:
                 effect, codon_info = _classify_substitution(reference, sample, ref_pos, sam_pos)
                 if effect in effect_counts:
                     effect_counts[effect] += 1
@@ -262,3 +267,33 @@ def render_alignment_html(ref_aligned: str, sam_aligned: str) -> str:
         f'<div style="display:flex;gap:2px;">{"".join(cols)}</div>'
         '</div></div>'
     )
+
+
+_CODON_PATTERNS = ("ATG", "TAA", "TAG", "TGA")
+
+
+def codon_changes_via_automata(reference: str, sample: str) -> Dict[str, Dict[str, list]]:
+    """Find start/stop codons in both sequences using the NFA engine and diff them.
+
+    Returns {pattern: {in_reference, in_sample, lost, gained}} with 1-based positions.
+    Codons are matched through the alignment, so one that only moved is neither lost nor gained.
+    "lost" counts along the reference and "gained" along the sample.
+    """
+    ref_aligned, sam_aligned = align_sequences(reference, sample)
+    ref_columns = [i for i, base in enumerate(ref_aligned) if base != "-"]
+    sam_columns = [i for i, base in enumerate(sam_aligned) if base != "-"]
+    nfa = _NFA(_CODON_PATTERNS)
+    ref_matches = nfa.find_all(reference)
+    sam_matches = nfa.find_all(sample)
+    result: Dict[str, Dict[str, list]] = {}
+    for pattern in _CODON_PATTERNS:
+        # Alignment columns of the three letters -> position in the sequence itself.
+        ref_at = {tuple(ref_columns[p - 1:p + 2]): p for p in ref_matches[pattern]}
+        sam_at = {tuple(sam_columns[p - 1:p + 2]): p for p in sam_matches[pattern]}
+        result[pattern] = {
+            "in_reference": sorted(ref_at.values()),
+            "in_sample": sorted(sam_at.values()),
+            "lost": sorted(p for c, p in ref_at.items() if c not in sam_at),
+            "gained": sorted(p for c, p in sam_at.items() if c not in ref_at),
+        }
+    return result

@@ -6,6 +6,7 @@ import streamlit as st
 from models.mutations import (
     NUCLEOTIDE_HEX,
     analyze_mutations,
+    codon_changes_via_automata,
     colorize_sequence_html,
     render_alignment_html,
 )
@@ -21,6 +22,20 @@ def _cached_analyze(seq: str):
 @st.cache_data(show_spinner=False)
 def _cached_mutations(ref: str, sam: str):
     return analyze_mutations(ref, sam)
+
+
+@st.cache_data(show_spinner=False)
+def _cached_codon_changes(ref: str, sam: str):
+    return codon_changes_via_automata(ref, sam)
+
+
+# Sickle cell simplified demo (HBB gene, codon 7: GAG Glu -> GTG Val)
+_SICKLE_REF = "ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCC"
+_SICKLE_SAM = "ATGGTGCACCTGACTCCTGTGGAGAAGTCTGCC"
+
+# Frameshift demo (-1 deletion, shifts downstream reading frame)
+_FRAMESHIFT_REF = "ATGGCCATTGTAATGGGCCGC"
+_FRAMESHIFT_SAM = "ATGGCCATTGTATGGGCCGC"
 
 
 def _highlight_pattern_html(sequence: str, pattern: str) -> str:
@@ -80,20 +95,26 @@ def render_overview() -> None:
     )
 
     if "mut_ref" not in st.session_state:
-        st.session_state["mut_ref"] = "ATGGCCATTGTAATGGGCCGC"
+        st.session_state["mut_ref"] = _SICKLE_REF
     if "mut_sam" not in st.session_state:
-        st.session_state["mut_sam"] = "ATGGCCATTGTAATGGGCCGT"
+        st.session_state["mut_sam"] = _SICKLE_SAM
 
-    ex_col1, ex_col2, ex_col3 = st.columns([1, 1, 2])
+    st.caption(
+        "Built-in demos use simplified sequences. The sickle cell example mirrors the real "
+        "HBB codon-7 substitution (GAG Glu → GTG Val); the frameshift is a 1-base deletion."
+    )
+    ex_col1, ex_col2, ex_col3 = st.columns([1.6, 1.6, 2])
     with ex_col1:
-        if st.button("Load example", key="mut_load_ex"):
-            st.session_state["mut_ref"] = "ATGGCCATTGTAATGGGCCGC"
-            st.session_state["mut_sam"] = "ATGGCCATTGTAATGGGCCGT"
+        if st.button("Demo: Sickle cell (HBB Glu→Val)", key="mut_load_sickle"):
+            st.session_state["mut_ref"] = _SICKLE_REF
+            st.session_state["mut_sam"] = _SICKLE_SAM
+            st.session_state["mut_ran"] = True
             st.rerun()
     with ex_col2:
-        if st.button("Load indel example", key="mut_load_indel"):
-            st.session_state["mut_ref"] = "ATGGCCATTGTAATGGGCCGC"
-            st.session_state["mut_sam"] = "ATGGCCATTGTATGGGCCGC"
+        if st.button("Demo: Frameshift deletion (−1 bp)", key="mut_load_indel"):
+            st.session_state["mut_ref"] = _FRAMESHIFT_REF
+            st.session_state["mut_sam"] = _FRAMESHIFT_SAM
+            st.session_state["mut_ran"] = True
             st.rerun()
 
     col_ref, col_sam = st.columns(2)
@@ -146,6 +167,25 @@ def render_overview() -> None:
                 st.dataframe(result["edits"], use_container_width=True)
             else:
                 st.info("No differences found — the reference and sample sequences are identical.")
+
+            st.markdown("**Start and stop codons found by the automata (NFA)**")
+            codon_data = _cached_codon_changes(ref_clean, sam_clean)
+            codon_rows = []
+            role = {"ATG": "Start", "TAA": "Stop (Ochre)", "TAG": "Stop (Amber)", "TGA": "Stop (Opal)"}
+            for pat, info in codon_data.items():
+                codon_rows.append({
+                    "Codon": pat,
+                    "Role": role[pat],
+                    "In reference": ", ".join(map(str, info["in_reference"])) or "—",
+                    "In sample": ", ".join(map(str, info["in_sample"])) or "—",
+                    "Lost": ", ".join(map(str, info["lost"])) or "—",
+                    "Gained": ", ".join(map(str, info["gained"])) or "—",
+                })
+            st.dataframe(codon_rows, use_container_width=True)
+            st.caption(
+                "Positions are 1-based. Lost = in the reference but not at the matching place in the sample "
+                "(reference position). Gained = the reverse (sample position). A codon that only moved is neither."
+            )
 
             with st.expander("What these mutation types mean"):
                 st.write(

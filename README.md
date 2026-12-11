@@ -3,7 +3,7 @@
 Theory of Computation project (Week 5 - CLO 2, 3, 4, 5, 6)
 Westcliff University - Professor Kunwar
 
-A Python application that uses three computational models to process DNA sequences over the alphabet **Σ = {A, T, G, C}**:
+A Python application that uses computational models to process DNA sequences over the alphabet **Σ = {A, T, G, C}**:
 
 | Model | What it does here |
 |---|---|
@@ -11,7 +11,7 @@ A Python application that uses three computational models to process DNA sequenc
 | **NFA** (Non-Deterministic Finite Automaton) | Provides paths for recognizing several patterns at the same time |
 | **CFG** (Context-Free Grammar) | Describes strings built from the DNA alphabet (whole-string membership) |
 
-A **PDA** (Pushdown Automaton) is included as the machine model for context-free languages. It is used to check the CFG results, not as a separate search tool. No Turing machine is implemented, and Python's `re` module is not used for recognition.
+A **PDA** (Pushdown Automaton) is included as the machine model for context-free languages. It is used to check the CFG results, not as a separate search tool. The lab and the Streamlit app add a regular expression engine (Thompson's construction) and a Turing machine. Python's `re` module is not used for recognition.
 
 ## Project objectives
 1. Implement a genuine DFA, NFA and CFG in Python.
@@ -55,9 +55,20 @@ The models never print or read input; `main.py` does all input and output.
 
 ## Installation
 1. Install Python 3.8 or newer from https://www.python.org/downloads/ (tick **Add Python to PATH** on Windows).
-2. Download or clone this repository. No `pip install` is needed.
+2. Download or clone this repository. The console program needs no `pip install`; the lab does (`pip install -r requirements.txt`).
 
-## Execution (Windows)
+## DNA Intelligence Lab (web)
+```
+pip install -r requirements.txt
+python server.py
+```
+Open http://127.0.0.1:8000. Every result comes from the Python models through `lab_api.py`; the pages are plain files in `lab/` with no build step.
+
+To run the same lab on Streamlit: `streamlit run streamlit_app.py`. On https://share.streamlit.io, choose `streamlit_app.py` as the main file. With an `ANTHROPIC_API_KEY` secret there, every visitor's Copilot question is billed to you; without one it answers in local mode.
+
+The Research Copilot works without any setup, using prepared explanations and your real results. To connect Claude, sign in with `ant auth login` (a Claude Console account, billed per use), or set the `ANTHROPIC_API_KEY` environment variable, then restart the server. Never put a key in a file in this project. If Claude Code warns that its own login is expiring, run `/login` there first, or it may switch to the Console sign-in and bill it.
+
+## Console program (Windows)
 ```
 cd DNA-Sequence-Recognition
 python main.py
@@ -80,15 +91,21 @@ Menu option 3 with `AATT` is accepted by Grammar B with the derivation `S => A S
 
 ## Testing
 ```
-python -m unittest discover -v
+python -m pytest -q
 ```
-Latest run: 28 tests, all passed on Python 3.14.4 (see `TESTING.md` and `TEST_RESULTS.txt`).
+Use pytest: the lab tests are pytest functions, which `unittest` skips. `TESTING.md` and `TEST_RESULTS.txt` record an earlier run.
 
 ## Project structure
 ```
 DNA-Sequence-Recognition/
 ├── main.py              menu and display
 ├── validators.py        input validation
+├── app.py               Streamlit app
+├── streamlit_app.py     the lab on Streamlit
+├── server.py            web server for the lab
+├── lab_api.py           lab results from the models
+├── copilot.py           Research Copilot
+├── lab/                 lab pages (HTML, CSS, JS, Three.js)
 ├── models/
 │   ├── __init__.py
 │   ├── dfa.py           DFA
@@ -114,11 +131,9 @@ The suggested structure was kept. Additions: `models/pda.py` (a PDA was requeste
 ## Limitations
 - The CFG/PDA demonstration is limited to sequences of 200 letters or fewer.
 - Grammar B is a simplified model, not real DNA folding.
-- The console output is text only (no graphical interface).
+- The lab analyses up to 20,000 bases and compares up to 1,000 against 1,000. It is educational and makes no clinical claims.
 
 ## Future improvements
-- Graphical interface and animated automaton visualization.
-- Load sequences from FASTA files.
 - A grammar for stop-codon structure (for example start codon, codons, stop codon).
 
 ## GitHub repository

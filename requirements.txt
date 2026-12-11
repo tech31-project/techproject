@@ -1,2 +1,6 @@
-# Install the local interactive dashboard dependency with: python -m pip install -r requirements.txt
+# python -m pip install -r requirements.txt
 streamlit>=1.40,<2
+pytest>=7
+starlette>=1,<2
+uvicorn>=0.30
+anthropic>=1
