@@ -4,6 +4,7 @@ import importlib
 import json
 import logging
 import mimetypes
+import os
 import threading
 from pathlib import Path
 
@@ -89,8 +90,8 @@ app = Starlette(
         Route("/api/{name}", api, methods=["POST"]),
         Mount("/", StaticFiles(directory=Path(__file__).parent / "lab", html=True)),
     ],
-    # shortcut: local use only; add the public hostname here before deploying.
-    middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])],
+    # Only this computer by default; render.yaml opens it to every hostname.
+    middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(","))],
 )
 
 def _warm_up():
@@ -103,4 +104,4 @@ def _warm_up():
 
 if __name__ == "__main__":
     threading.Thread(target=_warm_up, daemon=True).start()
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))

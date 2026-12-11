@@ -64,6 +64,8 @@ python server.py
 ```
 Open http://127.0.0.1:8000. Every result comes from the Python models through `lab_api.py`; the pages are plain files in `lab/` with no build step.
 
+To put it online with Render: choose **New > Blueprint** and pick this repository; `render.yaml` holds the settings.
+
 To run the same lab on Streamlit: `streamlit run streamlit_app.py`. On https://share.streamlit.io, choose `streamlit_app.py` as the main file. With an `ANTHROPIC_API_KEY` secret there, every visitor's Copilot question is billed to you; without one it answers in local mode.
 
 The Research Copilot works without any setup, using prepared explanations and your real results. To connect Claude, sign in with `ant auth login` (a Claude Console account, billed per use), or set the `ANTHROPIC_API_KEY` environment variable, then restart the server. Never put a key in a file in this project. If Claude Code warns that its own login is expiring, run `/login` there first, or it may switch to the Console sign-in and bill it.
